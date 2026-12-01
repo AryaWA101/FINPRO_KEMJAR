@@ -1,0 +1,14 @@
+# Abaikan file hasil upload uji coba, tetapi pertahankan .gitkeep dan .htaccess
+target-vulnerable/uploads/*
+!target-vulnerable/uploads/.gitkeep
+
+target-remediated/uploads_private/*
+!target-remediated/uploads_private/.gitkeep
+!target-remediated/uploads_private/.htaccess
+
+# Abaikan file sementara Microsoft Word dan OS
+~$*.docx
+.DS_Store
+Thumbs.db
+
+laporan/

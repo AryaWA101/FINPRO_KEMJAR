@@ -1,0 +1,14 @@
+services:
+  siak-vulnerable:
+    build: ./target-vulnerable
+    container_name: kemjar-b1-vulnerable
+    ports:
+      - "8081:80"
+    restart: unless-stopped
+
+  siak-remediated:
+    build: ./target-remediated
+    container_name: kemjar-b1-remediated
+    ports:
+      - "8082:80"
+    restart: unless-stopped
