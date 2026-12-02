@@ -9,6 +9,7 @@ declare(strict_types=1);
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: no-referrer');
+header('Content-Security-Policy: sandbox;');
 
 $fileId = isset($_GET['id']) && is_string($_GET['id']) ? $_GET['id'] : '';
 

@@ -11,6 +11,7 @@ RUN { \
       echo "log_errors = On"; \
       echo "allow_url_include = Off"; \
       echo "allow_url_fopen = Off"; \
+      echo "open_basedir = /var/www/html:/tmp"; \
       echo "file_uploads = On"; \
       echo "upload_max_filesize = 2M"; \
       echo "post_max_size = 3M"; \
@@ -20,13 +21,16 @@ RUN { \
 RUN { \
       echo "ServerTokens Prod"; \
       echo "ServerSignature Off"; \
+      echo "<Directory /var/www/html>"; \
+      echo "    Options -Indexes"; \
+      echo "</Directory>"; \
       echo "<Directory /var/www/html/uploads_private>"; \
       echo "    Options -Indexes -ExecCGI"; \
       echo "    AllowOverride All"; \
       echo "    Require all denied"; \
       echo "</Directory>"; \
-    } > /etc/apache2/conf-available/security-hardening.conf \
-    && a2enconf security-hardening
+    } > /etc/apache2/conf-available/zz-security-hardening.conf \
+    && a2enconf zz-security-hardening
 
 RUN mkdir -p /var/www/html/uploads_private \
     && chown -R www-data:www-data /var/www/html/uploads_private \

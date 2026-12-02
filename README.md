@@ -39,7 +39,7 @@ FINPRO_KEMJAR/
 └── target-remediated/            # Versi aman (pasca-remediasi)
     ├── Dockerfile                # Hardening PHP & Apache
     ├── index.php                 # Strict allowlist routing, security headers, CSRF token
-    ├── download.php              # Safe file serving (regex ID, realpath check, nosniff)
+    ├── download.php              # Safe file serving (regex ID, realpath check, nosniff, CSP sandbox)
     ├── assets/style.css
     ├── pages/
     │   ├── ringkasan.php
@@ -55,8 +55,8 @@ FINPRO_KEMJAR/
 
 | ID | Kerentanan | Kondisi Pra-Remediasi (`target-vulnerable/`) | Perbaikan Pasca-Remediasi (`target-remediated/`) |
 | :--- | :--- | :--- | :--- |
-| **VULN-01** | **Insecure File Upload** (`CWE-434`) | Tidak ada validasi ekstensi, MIME type, ukuran berkas, atau pengacakan nama; berkas disimpan langsung di `uploads/` yang dapat diakses & dieksekusi web server. | *Strict allowlist* ekstensi (`.jpg`, `.jpeg`, `.png`, `.pdf`), validasi *MIME type* & *magic bytes* (`finfo`, `getimagesize`, header `%PDF-`), batas ukuran 2 MB, nama berkas acak (`random_bytes`), proteksi CSRF, isolasi di `uploads_private/` (`.htaccess` `Require all denied` + `php_flag engine off`), dan penyajian via `download.php`. |
-| **VULN-02** | **Local File Inclusion** (`CWE-98` / `CWE-22`) | Parameter query `$_GET['page']` diteruskan langsung ke `include()` tanpa sanitasi maupun daftar halaman yang diizinkan. | *Strict allowlist* statis (`ringkasan`, `unggah`, `panduan`) yang dipetakan ke path absolut internal, respons HTTP `404` generik untuk input tidak valid, *HTTP security headers*, serta *hardening* konfigurasi PHP (`allow_url_include = Off`, `expose_php = Off`) & Apache (`ServerTokens Prod`, `ServerSignature Off`). |
+| **VULN-01** | **Insecure File Upload** (`CWE-434`) | Tidak ada validasi ekstensi, MIME type, ukuran berkas, atau pengacakan nama; berkas disimpan langsung di `uploads/` yang dapat diakses & dieksekusi web server. | *Strict allowlist* ekstensi (`.jpg`, `.jpeg`, `.png`, `.pdf`), validasi *MIME type* & *magic bytes* (`finfo`, `getimagesize`, header `%PDF-`), batas ukuran 2 MB, nama berkas acak (`random_bytes`), proteksi CSRF, isolasi di `uploads_private/` (`.htaccess` `Require all denied` + `php_flag engine off`), dan penyajian via `download.php` (`nosniff`, `Content-Security-Policy: sandbox;`). |
+| **VULN-02** | **Local File Inclusion** (`CWE-98` / `CWE-22`) | Parameter query `$_GET['page']` diteruskan langsung ke `include()` tanpa sanitasi maupun daftar halaman yang diizinkan. | *Strict allowlist* statis (`ringkasan`, `unggah`, `panduan`) yang dipetakan ke path absolut internal, respons HTTP `404` generik untuk input tidak valid, *HTTP security headers*, serta *hardening* konfigurasi PHP (`open_basedir = /var/www/html:/tmp`, `allow_url_include = Off`, `expose_php = Off`) & Apache (`ServerTokens Prod`, `ServerSignature Off`, `Options -Indexes` global via `zz-security-hardening.conf`). |
 
 ---
 
